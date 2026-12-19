@@ -1,0 +1,70 @@
+---
+import * as iconos from 'simple-icons';
+import { textos, habilidades, type Idioma } from '../data/textos';
+interface Props { idioma: Idioma }
+const { idioma } = Astro.props;
+const buscar = (k: string) => (iconos as unknown as Record<string, { path: string; hex: string }>)[k];
+// Los logos muy oscuros no se ven sobre el panel: se pintan en claro.
+const color = (hex: string) => {
+  const [r, g, b] = [0, 2, 4].map((i) => parseInt(hex.slice(i, i + 2), 16));
+  return 0.299 * r + 0.587 * g + 0.114 * b < 88 ? '#dfe7f5' : `#${hex}`;
+};
+---
+<section id="habilidades" class="seccion alt">
+  <div class="cont">
+    <h2>{textos[idioma].habilidades.titulo}</h2>
+    <div class="ventanas">
+      {habilidades.map((g) => (
+        <div class="ventana" style={`--c:${g.color}`}>
+          <div class="barra"><i></i><i></i><i></i><h3 aria-label={g.titulo[idioma]}><span class="tit" aria-hidden="true">{g.titulo[idioma]}</span><span class="cursor" aria-hidden="true"></span></h3></div>
+          <ul>
+            {g.items.map(([n, k]) => {
+              const ic = buscar(k);
+              return (
+                <li>
+                  {ic
+                    ? <svg viewBox="0 0 24 24" width="40" height="40" aria-hidden="true"><path d={ic.path} fill={color(ic.hex)} /></svg>
+                    : <span class="sigla" aria-hidden="true">{k}</span>}
+                  <span>{idioma === 'en' ? n.replace(' y ', ' & ') : n}</span>
+                </li>
+              );
+            })}
+          </ul>
+        </div>
+      ))}
+    </div>
+  </div>
+</section>
+
+<script>
+  import { gsap, inclinar, sinMovimiento } from '../scripts/animar';
+  document.querySelectorAll<HTMLElement>('.ventana').forEach((v, i) => {
+    inclinar(v);
+    if (sinMovimiento) return;
+    const espera = (i % 4) * 0.15;
+    const st = { trigger: v, start: 'top 88%', once: true };
+    gsap.from(v, { opacity: 0, y: 50, scale: 0.9, duration: 0.6, delay: espera, ease: 'power2.out', scrollTrigger: st });
+    gsap.from(v.querySelectorAll('li'), { opacity: 0, scale: 0.4, y: 14, duration: 0.5, ease: 'back.out(2)', stagger: 0.05, delay: espera + 0.2, clearProps: 'transform,opacity', scrollTrigger: st });
+    const t = v.querySelector('.tit')!;
+    gsap.to(t, { duration: 1.1, ease: 'none', delay: espera + 0.3, scrambleText: { text: t.textContent!, chars: 'upperCase', speed: 1.1, revealDelay: 0.2 }, scrollTrigger: st });
+  });
+</script>
+
+<style>
+  .ventanas { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 20px; margin-top: 40px; }
+  .ventana { position: relative; border: 1px solid var(--linea); border-radius: 14px; background: var(--panel); overflow: hidden; transform-style: preserve-3d; transition: border-color .3s; }
+  .ventana::after { content: ''; position: absolute; inset: 0; pointer-events: none; opacity: 0; transition: opacity .3s; background: radial-gradient(260px circle at var(--mx, 50%) var(--my, 50%), color-mix(in srgb, var(--c) 22%, transparent), transparent 70%); }
+  .ventana:hover { border-color: var(--c); } .ventana:hover::after { opacity: 1; }
+  .barra { display: flex; align-items: center; gap: 6px; height: 42px; padding: 0 12px; background: #0b1120; }
+  .barra i { width: 10px; height: 10px; border-radius: 50%; background: #ef6b6b; flex: none; }
+  .barra i:nth-child(2) { background: #f2b544; } .barra i:nth-child(3) { background: #4cc38a; }
+  h3 { flex: 1; display: flex; justify-content: center; align-items: center; font: 700 14px/1 var(--mono); color: var(--c); padding-right: 42px; white-space: nowrap; }
+  .cursor { width: 8px; height: 17px; margin-left: 4px; background: var(--c); animation: parpadeo 1.1s steps(1) infinite; }
+  @keyframes parpadeo { 50% { opacity: 0; } }
+  ul { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 22px 6px; padding: 26px 12px; }
+  li { display: flex; flex-direction: column; align-items: center; gap: 9px; font-size: 13px; font-weight: 600; color: #cdd6e8; text-align: center; line-height: 1.2; }
+  li svg, .sigla { transition: transform .25s; } li:hover svg, li:hover .sigla { transform: translateY(-4px) scale(1.12); }
+  .sigla { width: 40px; height: 40px; border-radius: 9px; border: 2px solid var(--c); color: var(--c); display: grid; place-items: center; font: 700 16px/1 var(--mono); }
+  @media (max-width: 1100px) { .ventanas { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (max-width: 620px) { .ventanas { grid-template-columns: minmax(0, 1fr); } }
+</style>

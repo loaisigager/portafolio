@@ -1,0 +1,60 @@
+---
+import { textos, type Idioma } from '../data/textos';
+import commits from '../data/commits-erp.json';
+interface Props { idioma: Idioma }
+const { idioma } = Astro.props;
+const t = textos[idioma];
+const porDia = commits as Record<string, number>;
+const loc = idioma === 'es' ? 'es' : 'en';
+const dias: { f: Date; n: number }[] = [];
+for (let d = new Date('2026-01-01T00:00:00Z'); d <= new Date('2026-12-31T00:00:00Z'); d = new Date(d.getTime() + 864e5)) {
+  dias.push({ f: d, n: porDia[d.toISOString().slice(0, 10)] ?? 0 });
+}
+const hueco = (dias[0].f.getUTCDay() + 6) % 7; // la semana empieza en lunes
+const total = dias.reduce((s, d) => s + d.n, 0);
+const nivel = (n: number) => (n === 0 ? 0 : n < 3 ? 1 : n < 7 ? 2 : n < 13 ? 3 : 4);
+const meses = [...Array(12)].map((_, m) => ({
+  nombre: new Date(Date.UTC(2026, m, 1)).toLocaleDateString(loc, { month: 'short', timeZone: 'UTC' }),
+  col: Math.floor((hueco + dias.findIndex((d) => d.f.getUTCMonth() === m)) / 7) + 1,
+}));
+const etiqueta = (d: { f: Date; n: number }) => `${d.f.toLocaleDateString(loc, { day: 'numeric', month: 'long', timeZone: 'UTC' })}: ${d.n} ${d.n === 1 ? t.actividad.commit : t.actividad.commits}`;
+---
+<section class="seccion" aria-labelledby="act-t">
+  <div class="cont">
+    <ul class="cifras">{t.cifras.map(([n, d]) => <li><strong>{n}</strong><span>{d}</span></li>)}</ul>
+    <div class="caja">
+      <div class="cab"><h3 id="act-t">{t.actividad.titulo}</h3><span>{total} {t.actividad.commits}</span></div>
+      <div class="desliza" tabindex="0" role="img" aria-label={`${t.actividad.titulo}: ${total}`}>
+        <div class="meses">{meses.map((m) => <span style={`grid-column:${m.col}`}>{m.nombre}</span>)}</div>
+        <div class="mapa">
+          {[...Array(hueco)].map(() => <i class="vacio"></i>)}
+          {dias.map((d) => <i class={`n${nivel(d.n)}`} title={etiqueta(d)}></i>)}
+        </div>
+      </div>
+      <div class="pie"><span>{t.actividad.nota}</span><span class="ley">{t.actividad.menos} {[0, 1, 2, 3, 4].map((n) => <i class={`n${n}`}></i>)} {t.actividad.mas}</span></div>
+    </div>
+  </div>
+</section>
+
+<script>
+  import { gsap, sinMovimiento, entrar } from '../scripts/animar';
+  entrar('.cifras li', { y: 30 });
+  if (!sinMovimiento) gsap.from('.mapa i:not(.vacio)', { opacity: 0, scale: 0.3, duration: 0.4, stagger: { amount: 1.2 }, clearProps: 'transform,opacity', scrollTrigger: { trigger: '.mapa', start: 'top 88%', once: true } });
+</script>
+
+<style>
+  .cifras { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 24px; }
+  .cifras strong { display: block; font-size: clamp(30px, 4vw, 44px); line-height: 1.1; letter-spacing: -.02em; font-weight: 780; }
+  .cifras span { color: var(--suave); font-size: 15.5px; }
+  .caja { margin-top: 48px; padding: 22px 24px; border: 1px solid var(--linea); border-radius: 16px; background: #0b1120; }
+  .cab, .pie { display: flex; justify-content: space-between; gap: 12px 24px; flex-wrap: wrap; align-items: baseline; }
+  h3 { font-size: 18px; } .cab span, .pie { color: var(--suave); font-size: 14.5px; }
+  .desliza { overflow-x: auto; padding: 18px 0 14px; }
+  .meses, .mapa { display: grid; grid-template-columns: repeat(53, minmax(12px, 1fr)); gap: 4px; min-width: 844px; }
+  .meses { font-size: 12.5px; color: var(--suave); margin-bottom: 6px; } .meses span { white-space: nowrap; width: 0; grid-row: 1; }
+  .mapa { grid-template-rows: repeat(7, auto); grid-auto-flow: column; }
+  i { display: block; aspect-ratio: 1; border-radius: 3px; background: #1a2540; }
+  .vacio { visibility: hidden; } .n1 { background: #14566b; } .n2 { background: #1d84a0; } .n3 { background: #2bb3c9; } .n4 { background: #8ce9f6; }
+  .ley { display: flex; align-items: center; gap: 4px; } .ley i { width: 12px; }
+  @media (max-width: 700px) { .cifras { grid-template-columns: repeat(2, minmax(0, 1fr)); } .caja { padding: 18px 16px; } }
+</style>

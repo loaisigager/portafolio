@@ -1,0 +1,112 @@
+---
+import { textos, type Idioma } from '../data/textos';
+import log from '../data/log-rag.json';
+interface Props { idioma: Idioma }
+const { idioma } = Astro.props;
+const t = textos[idioma].rag;
+const clase = (l: string) =>
+  /^(SELECT|FROM|JOIN|WHERE|GROUP|ORDER|LIMIT|\s+(AND|p\.|SUM))/.test(l) ? 'sql'
+  : /^[╒│╞╘]/.test(l) ? 'tabla'
+  : l.startsWith('✅') ? 'ok'
+  : l.startsWith('🔹') ? 'memoria'
+  : /^(📊|📋 RES)/.test(l) ? 'cab'
+  : /^\s/.test(l) ? 'tenue' : '';
+---
+<section id="rag" class="seccion">
+  <div class="cont">
+    <h2>{t.titulo}</h2>
+    <p class="bajada">{t.intro}</p>
+    <div class="term">
+      <div class="barra">
+        <i></i><i></i><i></i>
+        <div class="pestanas" role="tablist" aria-label={t.titulo}>
+          {log.map((_, i) => <button type="button" role="tab" id={`tab-${i}`} aria-controls={`panel-${i}`} aria-selected={i === 0 ? 'true' : 'false'} tabindex={i === 0 ? 0 : -1}>{t.pestanas[i]}</button>)}
+        </div>
+        <button type="button" class="repetir"><span aria-hidden="true">↻</span> <span class="rot">{t.repetir}</span></button>
+      </div>
+      <div class="paneles">
+        {log.map((q, i) => (
+          <div class="panel" role="tabpanel" id={`panel-${i}`} aria-labelledby={`tab-${i}`} tabindex="0" hidden={i !== 0} lang="es">
+            <div class="lin pregunta"><span>❯</span> <b>{q.pregunta}</b></div>
+            {q.lineas.map((l) => <div class:list={['lin', clase(l)]}>{l}</div>)}
+            {q.web && <div class="lin web"><span lang={idioma}>{t.enWeb}:</span> <b>{q.web}</b></div>}
+          </div>
+        ))}
+      </div>
+    </div>
+    <p class="nota">{t.nota}</p>
+  </div>
+</section>
+
+<script>
+  import { gsap, ScrollTrigger, sinMovimiento, entrar } from '../scripts/animar';
+  entrar('.term', { y: 60 });
+  const raiz = document.querySelector<HTMLElement>('.term')!;
+  const caja = raiz.querySelector<HTMLElement>('.paneles')!;
+  const tabs = [...raiz.querySelectorAll<HTMLButtonElement>('[role=tab]')];
+  const paneles = [...raiz.querySelectorAll<HTMLElement>('.panel')];
+  let linea: gsap.core.Timeline | undefined;
+  let actual = 0;
+
+  function escribir(i: number) {
+    linea?.kill();
+    actual = i;
+    tabs.forEach((b, k) => { b.setAttribute('aria-selected', String(k === i)); b.tabIndex = k === i ? 0 : -1; });
+    paneles.forEach((p, k) => { p.hidden = k !== i; });
+    const filas = [...paneles[i].querySelectorAll<HTMLElement>('.lin')];
+    caja.scrollTop = 0;
+    if (sinMovimiento) return;
+    gsap.set(filas, { display: 'none' });
+    const pregunta = filas[0].querySelector('b')!;
+    const texto = (pregunta.dataset.texto ??= pregunta.textContent!);
+    const cursor = { n: 0 };
+    linea = gsap.timeline();
+    linea.set(filas[0], { clearProps: 'display' });
+    linea.to(cursor, { n: texto.length, duration: Math.min(1.6, texto.length * 0.035), ease: 'none', onUpdate: () => { pregunta.textContent = texto.slice(0, Math.round(cursor.n)); } });
+    filas.slice(1).forEach((f) => {
+      // Los pasos lentos de verdad (embeddings y modelo) también se hacen esperar aquí.
+      const espera = /^(⏳|🔢)/.test(f.previousElementSibling!.textContent!) ? 0.9 : f.classList.contains('sql') ? 0.07 : 0.16;
+      linea!.set(f, { clearProps: 'display', onComplete: () => { caja.scrollTop = caja.scrollHeight; } }, `+=${espera}`);
+    });
+  }
+  // Si se cambia de pestaña a media escritura, la pregunta recupera su texto completo.
+  function elegir(i: number) {
+    const b = paneles[actual].querySelector<HTMLElement>('.pregunta b')!;
+    linea?.kill();
+    if (b.dataset.texto) b.textContent = b.dataset.texto;
+    escribir(i);
+  }
+  tabs.forEach((b, i) => {
+    b.addEventListener('click', () => elegir(i));
+    b.addEventListener('keydown', (e) => {
+      const paso = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0;
+      if (!paso) return;
+      const n = (i + paso + tabs.length) % tabs.length;
+      tabs[n].focus(); elegir(n);
+    });
+  });
+  raiz.querySelector('.repetir')!.addEventListener('click', () => elegir(actual));
+  ScrollTrigger.create({ trigger: raiz, start: 'top 70%', once: true, onEnter: () => { if (!linea) escribir(0); } });
+</script>
+
+<style>
+  .term { margin-top: 36px; border: 1px solid var(--linea); border-radius: 16px; background: #0b1120; overflow: hidden; box-shadow: 0 30px 80px #0006; }
+  .barra { display: flex; align-items: center; gap: 8px; background: #162036; padding: 0 14px; }
+  .barra i { width: 12px; height: 12px; border-radius: 50%; background: #ef6b6b; flex: none; }
+  .barra i:nth-child(2) { background: #f2b544; } .barra i:nth-child(3) { background: #4cc38a; }
+  .pestanas { display: flex; margin-left: 12px; overflow-x: auto; flex: 1; scrollbar-width: none; }
+  .pestanas button, .repetir { background: none; border: 0; border-bottom: 2px solid transparent; min-height: 48px; padding: 0 16px; font: 500 14px var(--mono); color: var(--suave); white-space: nowrap; }
+  .pestanas button:focus-visible { outline-offset: -4px; }
+  .pestanas button[aria-selected='true'] { color: var(--texto); border-color: var(--acento); background: #0b1120; }
+  .repetir:hover, .pestanas button:hover { color: var(--texto); }
+  .paneles { height: 500px; overflow: auto; padding: 22px 24px; }
+  .lin { font: 400 14.5px/1.75 var(--mono); font-variant-ligatures: none; white-space: pre; min-height: 1.75em; color: #cfd8ea; }
+  .pregunta { font-size: 16px; margin-bottom: 8px; white-space: pre-wrap; }
+  .pregunta span { color: var(--acento); }
+  /* Los bordes de la tabla necesitan una fuente del sistema que los traiga completos */
+  .tabla { font-family: ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace; line-height: 1.35; min-height: 0; }
+  .sql { color: #8fd3ff; } .ok { color: #4cc38a; } .tenue { color: var(--suave); } .memoria { color: var(--ambar); white-space: pre-wrap; } .cab { margin-top: 10px; font-weight: 700; }
+  .web { margin-top: 14px; font-size: 16px; } .web b { color: var(--ambar); font-size: 24px; margin-left: 6px; }
+  .nota { color: var(--suave); font-size: 14.5px; margin-top: 14px; }
+  @media (max-width: 700px) { .rot { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } .repetir { font-size: 18px !important; } .barra i { display: none; } .barra { padding: 0; } .pestanas { margin: 0; } .pestanas button, .repetir { padding: 0 12px; font-size: 13px; } .paneles { padding: 16px; height: 440px; } .lin { font-size: 12.5px; } }
+</style>
