@@ -264,15 +264,10 @@ export const trayectoria: { tipo: 'trabajo' | 'formacion'; fecha: Texto; nombre:
     texto: { es: 'ERP y punto de venta para una distribuidora de carnes, con chat de SQL, analítica y pruebas automatizadas.', en: 'ERP and point of sale for a meat distributor, with an SQL chat, analytics and automated tests.' },
   },
   {
-    tipo: 'formacion', fecha: { es: '2022', en: '2022' },
-    nombre: { es: 'Técnico Especialista en Administración de Flota Vehicular', en: 'Specialist Technician in Vehicle Fleet Management' },
-    lugar: { es: 'INATEC', en: 'INATEC' }, texto: { es: '', en: '' },
-  },
-  {
     tipo: 'trabajo', fecha: { es: '2021 – 2023', en: '2021 – 2023' },
-    nombre: { es: 'Programador de Rutas de Flota Vehicular', en: 'Vehicle Fleet Route Planner' },
+    nombre: { es: 'Programador de Rutas', en: 'Route Planner' },
     lugar: { es: 'DICEGSA', en: 'DICEGSA' },
-    texto: { es: 'Rutas de distribución, control de despachos y reportes en Excel y Microsoft Dynamics.', en: 'Distribution routes, dispatch control and reports in Excel and Microsoft Dynamics.' },
+    texto: { es: 'Reportes y control de datos de despachos en Excel y Microsoft Dynamics ERP.', en: 'Reporting and dispatch data control in Excel and Microsoft Dynamics ERP.' },
   },
   {
     tipo: 'trabajo', fecha: { es: '2018 – 2019', en: '2018 – 2019' },
