@@ -49,3 +49,8 @@ jobs:
 
       - name: 🍏 Estado final del trabajo
         run: echo "🍏 El estado final de este trabajo es ${{ job.status }}."
+
+      - name: 🔔 Notificar a Vercel
+        uses: vercel/repository-dispatch/actions/status@v1
+        with:
+          name: 'Vercel - portafolio: verificar-astro'
