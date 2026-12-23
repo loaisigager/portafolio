@@ -67,7 +67,7 @@ const abs = (r: string) => new URL(r, Astro.site).href;
         </div>
         <div class="marco" role="img" aria-label={t.hero.foto}>
           <div class="retrato">
-            <img class="frente" src="/img/retrato-frente.webp" alt="" width="880" height="1012" fetchpriority="high" />
+            <img class="frente" src="/img/retrato-principal.webp" alt="" width="864" height="1152" fetchpriority="high" />
           </div>
         </div>
       </section>
@@ -185,7 +185,7 @@ const abs = (r: string) => new URL(r, Astro.site).href;
 
   /* Retrato */
   .marco { border: 1.5px solid #ffffff80; border-radius: 34px; padding: 5px; animation: marco 1.1s .35s both cubic-bezier(.2, .8, .2, 1); }
-  .retrato { position: relative; overflow: hidden; border-radius: 28px; aspect-ratio: 880 / 1012; background: radial-gradient(90% 75% at 50% 38%, #4c5756 0%, #2f3938 55%, #1b2223 100%); }
+  .retrato { position: relative; overflow: hidden; border-radius: 28px; aspect-ratio: 3 / 4; background: radial-gradient(90% 75% at 50% 38%, #4c5756 0%, #2f3938 55%, #1b2223 100%); }
   .retrato::after { content: ''; position: absolute; inset: auto 0 0; height: 16%; background: linear-gradient(transparent, #14191acc); }
   /* En blanco y negro; pasa a su color original con el ratón encima (o al tocarla en el celular) */
   .retrato { filter: grayscale(1) contrast(1.06); transition: filter .7s ease; }
@@ -193,7 +193,7 @@ const abs = (r: string) => new URL(r, Astro.site).href;
   .retrato.color { filter: none; } .retrato.color img { transform: scale(1.035); }
   @media (hover: hover) { .marco:hover .retrato { filter: none; } .marco:hover .retrato img { transform: scale(1.035); } }
   .marco { transition: border-color .5s, box-shadow .5s; } .marco:hover, .marco:has(.color) { border-color: var(--acento); box-shadow: 0 0 50px #2bb3c938; }
-  .retrato img { transform-origin: 50% 100%; position: absolute; inset: 0; width: 100%; height: 100%; }
+  .retrato img { transform-origin: 50% 100%; position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 
   .contacto { text-align: center; }
   .contacto .bajada { margin-inline: auto; }
