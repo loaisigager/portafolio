@@ -1,0 +1,51 @@
+name: 🚀 CI Astro Portafolio
+run-name: ${{ github.actor }} está validando el portafolio 🚀
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  verificar-astro:
+    runs-on: ubuntu-latest
+    steps:
+      - name: 🎉 Evento disparador
+        run: echo "🎉 El flujo se activó automáticamente por un evento ${{ github.event_name }}."
+
+      - name: 🐧 Sistema operativo del servidor
+        run: echo "🐧 Este trabajo corre en un servidor ${{ runner.os }} alojado por GitHub."
+
+      - name: 🔎 Rama y repositorio
+        run: echo "🔎 Rama ${{ github.ref }} en el repositorio ${{ github.repository }}."
+
+      - name: 📥 Descargar código del repositorio
+        uses: actions/checkout@v6
+
+      - name: 💡 Confirmar clonación
+        run: echo "💡 El repositorio ${{ github.repository }} ha sido clonado en el runner."
+
+      - name: 📂 Listar archivos del repositorio
+        run: ls ${{ github.workspace }}
+
+      - name: 🟢 Configurar Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+
+      - name: 📦 Instalar dependencias
+        run: npm ci
+
+      - name: 🖥️ Preparado para validar
+        run: echo "🖥️ El entorno está listo para validar el código de Astro."
+
+      - name: 🔍 Validar archivos Astro y TypeScript
+        run: npx astro check
+
+      - name: 🏗️ Probar compilación (Build)
+        run: npm run build
+
+      - name: 🍏 Estado final del trabajo
+        run: echo "🍏 El estado final de este trabajo es ${{ job.status }}."
