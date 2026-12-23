@@ -12,4 +12,5 @@ npm run build  # genera dist/
 - Textos, proyectos, habilidades, certificados y trayectoria: `src/data/textos.ts`
 - Log real del asistente SQL: `src/data/log-rag.json`
 - Commits por día del ERP (solo fechas y cantidades): `src/data/commits-erp.json`
-- Retrato: `public/img/retrato-frente.webp`
+- Retrato: `public/img/retrato-principal.webp`
+- Autor: German E Loaisiga M
