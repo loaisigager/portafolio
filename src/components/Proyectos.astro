@@ -26,7 +26,7 @@ const flujo = idioma === 'es'
             <p>{p.texto[idioma]}</p>
             <ul class="stack">{p.stack.map((s) => <li>{s}</li>)}</ul>
             <div class="botones">
-              {p.videos.map((v) => <button class="boton" type="button" data-video={`/videos/${v.archivo}_${idioma}.mp4`} data-titulo={`${p.nombre[idioma]}`}>{v.etiqueta[idioma]}</button>)}
+              {p.videos.map((v) => <button class="boton" type="button" data-video={`/videos/${v.archivo}_${v.soloIngles ? 'en' : idioma}.mp4`} data-titulo={`${p.nombre[idioma]}`}>{v.etiqueta[idioma]}</button>)}
               <a class="boton" href={p.enlace} target="_blank" rel="noopener">{p.privado ? t.caso : t.codigo}</a>
               {p.privado && <span class="priv">{t.privado}</span>}
             </div>

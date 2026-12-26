@@ -128,7 +128,8 @@ export interface Proyecto {
   stack: string[];
   privado: boolean;
   portada?: Texto;
-  videos: { archivo: string; etiqueta: Texto }[];
+  // soloIngles: el video no tiene versión en español
+  videos: { archivo: string; etiqueta: Texto; soloIngles?: boolean }[];
   enlace: string;
 }
 
@@ -188,6 +189,7 @@ export const proyectos: Proyecto[] = [
     videos: [
       { archivo: 'excel_demo', etiqueta: { es: 'Demo', en: 'Demo' } },
       { archivo: 'excel_certificado', etiqueta: { es: 'Certificado', en: 'Certificate' } },
+      { archivo: 'excel_tablas', etiqueta: { es: 'Cualquier tabla (en inglés)', en: 'Any table' }, soloIngles: true },
     ],
     enlace: 'https://github.com/loaisigager/copiloto-excel-caso-de-estudio',
   },
