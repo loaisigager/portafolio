@@ -176,6 +176,22 @@ export const proyectos: Proyecto[] = [
     enlace: 'https://github.com/loaisigager/auditorias-ia-caso-de-estudio',
   },
   {
+    id: 'excel',
+    nombre: { es: 'Copiloto de Excel con modelos abiertos', en: 'Excel copilot with open models' },
+    texto: {
+      es: 'Un chat junto a Excel: el modelo escribe código pandas, la app lo ensaya en memoria y nada cambia en la hoja hasta que una persona lo aprueba. 19 controles sin IA deciden si los datos se certifican, y queda registrado el valor original de cada celda que cambia.',
+      en: 'A chat next to Excel: the model writes pandas code, the app dry-runs it in memory and nothing changes in the sheet until a person approves it. 19 checks with no AI decide whether the data is certified, and the original value of every changed cell is logged.',
+    },
+    stack: ['Python', 'pandas', 'xlwings', 'Flask', 'DeepSeek'],
+    privado: true,
+    portada: { es: '/img/excel_es.webp', en: '/img/excel_en.webp' },
+    videos: [
+      { archivo: 'excel_demo', etiqueta: { es: 'Demo', en: 'Demo' } },
+      { archivo: 'excel_certificado', etiqueta: { es: 'Certificado', en: 'Certificate' } },
+    ],
+    enlace: 'https://github.com/loaisigager/copiloto-excel-caso-de-estudio',
+  },
+  {
     id: 'cloudflare',
     nombre: { es: 'Texto a SQL en Cloudflare', en: 'Text to SQL on Cloudflare' },
     texto: {
@@ -190,11 +206,6 @@ export const proyectos: Proyecto[] = [
 ];
 
 export const otros: { icono: string; color: string; nombre: Texto; texto: Texto; stack: string[] }[] = [
-  {
-    icono: 'X', color: '#4cc38a', stack: ['Python', 'xlwings', 'Excel'],
-    nombre: { es: 'Asistente de IA dentro de Excel', en: 'AI assistant inside Excel' },
-    texto: { es: 'Un panel de chat que ejecuta fórmulas, tablas dinámicas, gráficos y limpieza de datos en el libro abierto.', en: 'A chat panel that runs formulas, pivot tables, charts and data cleaning in the open workbook.' },
-  },
   {
     icono: 'siNextdotjs', color: '#5aa9ff', stack: ['Next.js', 'NextAuth', 'PostgreSQL', 'Vitest'],
     nombre: { es: 'Panel con autenticación segura', en: 'Dashboard with secure authentication' },
